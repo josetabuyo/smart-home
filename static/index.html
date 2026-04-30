@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Casa</title>
+<style>
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --surface2:  #21262d;
+    --border:    #30363d;
+    --teal:      #00d4aa;
+    --teal-dim:  #00a88880;
+    --red:       #f85149;
+    --text:      #e6edf3;
+    --muted:     #8b949e;
+    --radius:    16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    max-width: 900px;
+    margin: 0 auto 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header h1 { font-size: 1.5rem; font-weight: 700; }
+  header span { font-size: 0.85rem; color: var(--muted); }
+
+  .grid {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: border-color .2s;
+  }
+  .card.active { border-color: var(--teal-dim); }
+  .card.error  { border-color: var(--red); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    background: var(--surface2);
+  }
+
+  .card-title h2 { font-size: 1rem; font-weight: 600; }
+  .card-title p  { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* Toggle switch */
+  .toggle {
+    position: relative;
+    width: 52px; height: 28px;
+    cursor: pointer;
+  }
+  .toggle input { display: none; }
+  .toggle-track {
+    width: 100%; height: 100%;
+    background: var(--surface2);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    transition: background .2s, border-color .2s;
+  }
+  .toggle input:checked ~ .toggle-track {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .toggle-thumb {
+    position: absolute;
+    top: 4px; left: 4px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s;
+    pointer-events: none;
+  }
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(24px); }
+
+  .status-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .status-badge.on  { background: #00d4aa22; color: var(--teal); }
+  .status-badge.off { background: #f8514911; color: var(--red); }
+
+  /* Stat row */
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    flex: 1; min-width: 80px;
+  }
+  .stat-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 4px; }
+  .stat-value { font-size: 1.1rem; font-weight: 700; }
+
+  /* Slider */
+  .slider-row { display: flex; flex-direction: column; gap: 6px; }
+  .slider-row label { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%; height: 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--teal);
+    cursor: pointer;
+  }
+
+  /* Color picker */
+  .color-section { display: flex; flex-direction: column; gap: 12px; }
+  .color-modes { display: flex; gap: 8px; }
+  .mode-btn {
+    flex: 1;
+    padding: 7px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .mode-btn.active {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: var(--teal-dim);
+  }
+
+  .color-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  input[type=color] {
+    width: 44px; height: 44px;
+    border: none; border-radius: 10px;
+    cursor: pointer;
+    padding: 2px;
+    background: var(--surface2);
+  }
+  .color-presets {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .preset {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color .15s, transform .1s;
+  }
+  .preset:hover { transform: scale(1.15); }
+  .preset.selected { border-color: #fff; }
+
+  /* Temp slider */
+  .temp-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, #ff8c00, #fff5e6, #cce8ff);
+  }
+
+  /* Camera card */
+  .camera-info { display: flex; flex-direction: column; gap: 8px; }
+  .camera-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    font-size: 0.8rem;
+  }
+  .camera-row span:first-child { color: var(--muted); }
+  .camera-row code {
+    font-family: 'SF Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--teal);
+    background: #00d4aa11;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: all;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    text-decoration: none;
+  }
+  .btn:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #000;
+  }
+  .btn-primary:hover { opacity: .85; color: #000; }
+
+  .error-msg {
+    font-size: 0.75rem;
+    color: var(--red);
+    padding: 8px 12px;
+    background: #f8514911;
+    border-radius: 8px;
+  }
+
+  .loading { opacity: .5; pointer-events: none; }
+
+  /* Spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+  }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Mi Casa 🏠</h1>
+    <span id="last-update">Cargando...</span>
+  </div>
+  <button class="btn" onclick="refreshAll()">↻ Actualizar</button>
+</header>
+
+<div class="grid">
+
+  <!-- ── ENCHUFE ─────────────────────────────────────────── -->
+  <div class="card" id="plug-card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon">🔌</div>
+        <div>
+          <h2 id="plug-name">Smart Plug</h2>
+          <p>Enchufe inteligente</p>
+        </div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="plug-toggle" onchange="togglePlug(this)">
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Estado</div>
+        <div class="stat-value" id="plug-state">—</div>
+      </div>
+      <div class="stat" id="plug-power-stat">
+        <div class="stat-label">Consumo</div>
+        <div class="stat-value" id="plug-power">— W</div>
+      </div>
+    </div>
+
+    <div id="plug-error" class="error-msg" style="display:none"></div>
+  </div>
+
+  <!-- ── LUZ ───────────────────────────────────────────────── -->
+  <div class="card" id="light-card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon" id="light-icon">💡</div>
+        <div>
+          <h2 id="light-name">A60 RGBCW</h2>
+          <p>Luz inteligente</p>
+        </div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="light-toggle" onchange="toggleLight(this)">
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <div class="slider-row">
+      <label>
+        <span>Brillo</span>
+        <span id="brightness-val">100%</span>
+      </label>
+      <input type="range" id="brightness-slider" min="1" max="100" value="100"
+             oninput="onBrightnessInput(this)" onchange="setBrightness(this.value)">
+    </div>
+
+    <hr>
+
+    <div class="color-section">
+      <div class="color-modes">
+        <button class="mode-btn active" id="mode-color" onclick="setMode('color')">Color</button>
+        <button class="mode-btn" id="mode-white" onclick="setMode('white')">Blanca</button>
+      </div>
+
+      <!-- Color mode -->
+      <div id="panel-color">
+        <div class="color-input-row">
+          <input type="color" id="color-picker" value="#00d4aa">
+        <button class="btn btn-primary" style="padding:10px 14px;font-size:.8rem" onclick="applyColor(document.getElementById('color-picker').value)">Aplicar</button>
+          <div class="color-presets">
+            <div class="preset" style="background:#ff4040" title="Rojo"       onclick="applyColor('#ff4040')"></div>
+            <div class="preset" style="background:#ff8c00" title="Naranja"    onclick="applyColor('#ff8c00')"></div>
+            <div class="preset" style="background:#ffe135" title="Amarillo"   onclick="applyColor('#ffe135')"></div>
+            <div class="preset" style="background:#00cc44" title="Verde"      onclick="applyColor('#00cc44')"></div>
+            <div class="preset" style="background:#00d4aa" title="Teal"       onclick="applyColor('#00d4aa')"></div>
+            <div class="preset" style="background:#4499ff" title="Azul"       onclick="applyColor('#4499ff')"></div>
+            <div class="preset" style="background:#cc44ff" title="Violeta"    onclick="applyColor('#cc44ff')"></div>
+            <div class="preset" style="background:#ff44aa" title="Rosa"       onclick="applyColor('#ff44aa')"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- White mode -->
+      <div id="panel-white" style="display:none">
+        <div class="slider-row">
+          <label>
+            <span>🕯️ Cálida</span>
+            <span>❄️ Fría</span>
+          </label>
+          <div class="temp-track">
+            <input type="range" id="temp-slider" min="2500" max="6500" value="4000"
+                   style="width:100%;background:transparent;margin:-3px 0"
+                   oninput="document.getElementById('temp-val').textContent = this.value + ' K'"
+                   onchange="setTemperature(this.value)">
+          </div>
+          <div style="text-align:center;font-size:.75rem;color:var(--muted);margin-top:4px" id="temp-val">4000 K</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="light-error" class="error-msg" style="display:none"></div>
+  </div>
+
+  <!-- ── CÁMARA v720 ────────────────────────────────────────── -->
+  <div class="card" id="camera-card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="icon">📷</div>
+        <div>
+          <h2>VisionONE</h2>
+          <p>v720 · monitor2</p>
+        </div>
+      </div>
+      <span class="status-badge off" id="camera-badge">Config.</span>
+    </div>
+
+    <!-- Snapshot preview -->
+    <div id="camera-snapshot-wrap" style="display:none;border-radius:10px;overflow:hidden;background:var(--surface2)">
+      <img id="camera-snapshot" src="" alt="Snapshot"
+           style="width:100%;display:block;cursor:pointer" onclick="refreshSnapshot()"
+           title="Click para actualizar">
+      <div style="padding:6px 10px;font-size:.7rem;color:var(--muted);text-align:right" id="snapshot-time"></div>
+    </div>
+
+    <div id="camera-snapshot-err" style="display:none;font-size:.75rem;color:var(--muted);text-align:center;padding:8px">
+      Sin snapshot HTTP — usá RTSP con VLC
+    </div>
+
+    <div class="camera-info" id="camera-info-section" style="display:none">
+      <div class="section-title">Streams RTSP (v720)</div>
+      <div class="camera-row">
+        <span>HD</span>
+        <code id="rtsp-hd" onclick="copyText(this)" title="Click para copiar">—</code>
+      </div>
+      <div class="camera-row">
+        <span>HD alt.</span>
+        <code id="rtsp-alt-hd" onclick="copyText(this)" title="Click para copiar">—</code>
+      </div>
+      <div class="camera-row" style="font-size:.72rem;gap:4px">
+        <span style="color:var(--muted)">VLC → Medio → Abrir URL de red</span>
+      </div>
+    </div>
+
+    <button id="vlc-btn" class="btn" style="display:none" onclick="openVLC()">
+      ▶ Abrir en VLC
+    </button>
+
+    <div id="camera-error" class="error-msg" style="display:none">
+      Configurá CAMERA_IP, CAMERA_USER y CAMERA_PASS en .env
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({ detail: r.statusText }));
+    throw new Error(err.detail || r.statusText);
+  }
+  return r.json();
+}
+
+function setError(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (msg) { el.textContent = '⚠ ' + msg; el.style.display = 'block'; }
+  else { el.style.display = 'none'; }
+}
+
+function copyText(el) {
+  navigator.clipboard.writeText(el.textContent);
+  const orig = el.textContent;
+  el.textContent = '¡Copiado!';
+  setTimeout(() => el.textContent = orig, 1200);
+}
+
+// HSB conversion for Tapo API
+function hexToHsb(hex) {
+  hex = hex.replace('#', '');
+  const r = parseInt(hex.slice(0,2),16)/255;
+  const g = parseInt(hex.slice(2,4),16)/255;
+  const b = parseInt(hex.slice(4,6),16)/255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b), d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) h = ((g-b)/d) % 6;
+    else if (max === g) h = (b-r)/d + 2;
+    else h = (r-g)/d + 4;
+    h = Math.round(h*60); if (h<0) h+=360;
+  }
+  return { hue: h, saturation: Math.round(d/max*100)||0, brightness: Math.round(max*100)||1 };
+}
+
+// ── Enchufe ──────────────────────────────────────────────────────────────────
+
+async function loadPlug() {
+  try {
+    const d = await api('GET', '/api/plug/status');
+    setError('plug-error', null);
+    const card = document.getElementById('plug-card');
+    document.getElementById('plug-name').textContent = d.name || 'Smart Plug';
+    document.getElementById('plug-toggle').checked = d.on;
+    document.getElementById('plug-state').textContent = d.on ? 'Encendido' : 'Apagado';
+    document.getElementById('plug-state').style.color = d.on ? 'var(--teal)' : 'var(--red)';
+    card.className = 'card ' + (d.on ? 'active' : '');
+    if (d.power_w !== null && d.power_w !== undefined) {
+      document.getElementById('plug-power').textContent = d.power_w + ' W';
+    } else {
+      document.getElementById('plug-power-stat').style.display = 'none';
+    }
+  } catch(e) {
+    setError('plug-error', e.message);
+    document.getElementById('plug-card').className = 'card error';
+  }
+}
+
+async function togglePlug(el) {
+  try {
+    setError('plug-error', null);
+    const d = await api('POST', el.checked ? '/api/plug/on' : '/api/plug/off');
+    document.getElementById('plug-state').textContent = d.on ? 'Encendido' : 'Apagado';
+    document.getElementById('plug-state').style.color = d.on ? 'var(--teal)' : 'var(--red)';
+    document.getElementById('plug-card').className = 'card ' + (d.on ? 'active' : '');
+  } catch(e) {
+    el.checked = !el.checked; // revert
+    setError('plug-error', e.message);
+  }
+}
+
+// ── Luz ──────────────────────────────────────────────────────────────────────
+
+let lightState = { on: false, brightness: 100, hue: 0, saturation: 0, color_temp: 4000 };
+let brightnessTimer = null;
+let currentMode = 'color';
+
+async function loadLight() {
+  try {
+    const d = await api('GET', '/api/light/status');
+    setError('light-error', null);
+    lightState = d;
+    document.getElementById('light-name').textContent = d.name || 'A60 RGBCW';
+    document.getElementById('light-toggle').checked = d.on;
+    document.getElementById('brightness-slider').value = d.brightness;
+    document.getElementById('brightness-val').textContent = d.brightness + '%';
+    document.getElementById('light-card').className = 'card ' + (d.on ? 'active' : '');
+    // Reflect current mode in UI without sending any command
+    if (d.mode === 'colour' || (d.hue > 0 && d.saturation > 0)) {
+      setMode('color');
+    } else {
+      setMode('white');
+      document.getElementById('temp-slider').value = d.color_temp;
+      document.getElementById('temp-val').textContent = Math.round(2500 + d.color_temp * 40) + ' K';
+    }
+    updateLightIcon(d);
+  } catch(e) {
+    setError('light-error', e.message);
+    document.getElementById('light-card').className = 'card error';
+  }
+}
+
+function updateLightIcon(d) {
+  const icon = document.getElementById('light-icon');
+  if (!d.on) { icon.textContent = '💡'; return; }
+  // Show colored dot approximation
+  if (d.hue > 0 || d.saturation > 0) {
+    icon.style.background = `hsl(${d.hue},${d.saturation}%,50%)`;
+    icon.textContent = '💡';
+  } else {
+    icon.style.background = 'var(--surface2)';
+    icon.textContent = '💡';
+  }
+}
+
+async function toggleLight(el) {
+  try {
+    setError('light-error', null);
+    const d = await api('POST', el.checked ? '/api/light/on' : '/api/light/off');
+    lightState.on = d.on;
+    document.getElementById('light-card').className = 'card ' + (d.on ? 'active' : '');
+    updateLightIcon(lightState);
+  } catch(e) {
+    el.checked = !el.checked;
+    setError('light-error', e.message);
+  }
+}
+
+function onBrightnessInput(el) {
+  document.getElementById('brightness-val').textContent = el.value + '%';
+}
+
+async function setBrightness(val) {
+  try {
+    await api('POST', '/api/light/brightness', { brightness: parseInt(val) });
+    lightState.brightness = parseInt(val);
+    setError('light-error', null);
+  } catch(e) {
+    setError('light-error', e.message);
+  }
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-color').className = 'mode-btn' + (mode==='color'?' active':'');
+  document.getElementById('mode-white').className  = 'mode-btn' + (mode==='white'?' active':'');
+  document.getElementById('panel-color').style.display = mode==='color' ? 'block' : 'none';
+  document.getElementById('panel-white').style.display = mode==='white' ? 'block' : 'none';
+}
+
+async function applyColor(hex) {
+  document.getElementById('color-picker').value = hex;
+  document.querySelectorAll('.preset').forEach(p => p.classList.remove('selected'));
+  event?.target?.classList?.add('selected');
+  const { hue, saturation, brightness } = hexToHsb(hex);
+  const b = parseInt(document.getElementById('brightness-slider').value);
+  try {
+    await api('POST', '/api/light/color', { hue, saturation, brightness: b });
+    setError('light-error', null);
+    lightState = { ...lightState, hue, saturation };
+    updateLightIcon(lightState);
+  } catch(e) {
+    setError('light-error', e.message);
+  }
+}
+
+async function setTemperature(val) {
+  const b = parseInt(document.getElementById('brightness-slider').value);
+  try {
+    await api('POST', '/api/light/temperature', { color_temp: parseInt(val), brightness: b });
+    setError('light-error', null);
+    lightState = { ...lightState, hue: 0, saturation: 0, color_temp: parseInt(val) };
+  } catch(e) {
+    setError('light-error', e.message);
+  }
+}
+
+// ── Cámara v720 ──────────────────────────────────────────────────────────────
+
+let cameraRtspHD = '';
+
+async function loadCamera() {
+  try {
+    const d = await api('GET', '/api/camera/info');
+    cameraRtspHD = d.rtsp_hd;
+    document.getElementById('rtsp-hd').textContent     = d.rtsp_hd;
+    document.getElementById('rtsp-alt-hd').textContent = d.rtsp_alt_hd;
+    document.getElementById('camera-info-section').style.display = 'flex';
+    document.getElementById('camera-info-section').style.flexDirection = 'column';
+    document.getElementById('camera-info-section').style.gap = '8px';
+    document.getElementById('vlc-btn').style.display = 'inline-flex';
+    document.getElementById('camera-badge').textContent = 'Configurada';
+    document.getElementById('camera-badge').className   = 'status-badge on';
+    document.getElementById('camera-error').style.display = 'none';
+    // Intentar cargar snapshot
+    refreshSnapshot();
+  } catch(e) {
+    document.getElementById('camera-error').style.display = 'block';
+    if (!e.message.includes('404')) setError('camera-error', e.message);
+  }
+}
+
+async function refreshSnapshot() {
+  const img = document.getElementById('camera-snapshot');
+  try {
+    // Timestamp en la URL para evitar caché
+    const r = await fetch('/api/camera/snapshot');
+    if (!r.ok) throw new Error('sin snapshot');
+    const blob = await r.blob();
+    img.src = URL.createObjectURL(blob);
+    document.getElementById('camera-snapshot-wrap').style.display = 'block';
+    document.getElementById('camera-snapshot-err').style.display  = 'none';
+    document.getElementById('snapshot-time').textContent =
+      'Actualizado: ' + new Date().toLocaleTimeString('es-AR');
+    document.getElementById('camera-badge').textContent  = 'Online';
+  } catch(e) {
+    document.getElementById('camera-snapshot-err').style.display = 'block';
+  }
+}
+
+function openVLC() {
+  window.location.href = 'vlc://' + cameraRtspHD.replace('rtsp://', '');
+}
+
+// ── Refresh ───────────────────────────────────────────────────────────────────
+
+async function refreshAll() {
+  document.getElementById('last-update').textContent = 'Actualizando...';
+  await Promise.allSettled([loadPlug(), loadLight(), loadCamera()]);
+  document.getElementById('last-update').textContent =
+    'Última actualización: ' + new Date().toLocaleTimeString('es-AR');
+}
+
+// Auto-refresh cada 30 s
+refreshAll();
+setInterval(refreshAll, 30000);
+</script>
+</body>
+</html>
