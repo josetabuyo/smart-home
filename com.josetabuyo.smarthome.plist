@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.josetabuyo.smarthome</string>
+	<key>Program</key>
+	<string>/bin/bash</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>-c</string>
+		<string>cd /Users/josetabuyo/Development/Home/smart_home &amp;&amp; bash start.sh</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/var/log/smarthome.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/smarthome.log</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/josetabuyo/Development/Home/smart_home</string>
+</dict>
+</plist>
