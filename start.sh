@@ -19,9 +19,12 @@ source .venv/bin/activate
 echo "→ Instalando dependencias..."
 pip install -q -r requirements.txt
 
+echo "→ Buscando dispositivos en la red..."
+python3 discover.py || echo "  (continuando de todas formas)"
+
 echo ""
-echo "✅  Dashboard corriendo en http://localhost:8000"
+echo "✅  Dashboard corriendo en http://localhost:8800"
 echo "   (Ctrl+C para detener)"
 echo ""
 
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn main:app --host 0.0.0.0 --port 8800 --reload

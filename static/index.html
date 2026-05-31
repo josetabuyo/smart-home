@@ -303,7 +303,7 @@
       <div class="card-title">
         <div class="icon">🔌</div>
         <div>
-          <h2 id="plug-name">Smart Plug</h2>
+          <h2 id="plug-name"></h2>
           <p>Enchufe inteligente</p>
         </div>
       </div>
@@ -334,7 +334,7 @@
       <div class="card-title">
         <div class="icon" id="light-icon">💡</div>
         <div>
-          <h2 id="light-name">A60 RGBCW</h2>
+          <h2 id="light-name"></h2>
           <p>Luz inteligente</p>
         </div>
       </div>
@@ -358,8 +358,8 @@
 
     <div class="color-section">
       <div class="color-modes">
-        <button class="mode-btn active" id="mode-color" onclick="setMode('color')">Color</button>
-        <button class="mode-btn" id="mode-white" onclick="setMode('white')">Blanca</button>
+        <button class="mode-btn active" id="mode-color" onclick="setMode('color', true)">Color</button>
+        <button class="mode-btn" id="mode-white" onclick="setMode('white', true)">Blanca</button>
       </div>
 
       <!-- Color mode -->
@@ -504,7 +504,7 @@ async function loadPlug() {
     const d = await api('GET', '/api/plug/status');
     setError('plug-error', null);
     const card = document.getElementById('plug-card');
-    document.getElementById('plug-name').textContent = d.name || 'Smart Plug';
+    document.getElementById('plug-name').textContent = d.name;
     document.getElementById('plug-toggle').checked = d.on;
     document.getElementById('plug-state').textContent = d.on ? 'Encendido' : 'Apagado';
     document.getElementById('plug-state').style.color = d.on ? 'var(--teal)' : 'var(--red)';
@@ -538,24 +538,27 @@ async function togglePlug(el) {
 let lightState = { on: false, brightness: 100, hue: 0, saturation: 0, color_temp: 4000 };
 let brightnessTimer = null;
 let currentMode = 'color';
+let lastModeChange = 0;
 
 async function loadLight() {
   try {
     const d = await api('GET', '/api/light/status');
     setError('light-error', null);
     lightState = d;
-    document.getElementById('light-name').textContent = d.name || 'A60 RGBCW';
+    document.getElementById('light-name').textContent = d.name;
     document.getElementById('light-toggle').checked = d.on;
     document.getElementById('brightness-slider').value = d.brightness;
     document.getElementById('brightness-val').textContent = d.brightness + '%';
     document.getElementById('light-card').className = 'card ' + (d.on ? 'active' : '');
-    // Reflect current mode in UI without sending any command
-    if (d.mode === 'colour' || (d.hue > 0 && d.saturation > 0)) {
-      setMode('color');
-    } else {
-      setMode('white');
-      document.getElementById('temp-slider').value = d.color_temp;
-      document.getElementById('temp-val').textContent = Math.round(2500 + d.color_temp * 40) + ' K';
+    // Only reset mode tab if user hasn't touched it in the last 60s
+    if (Date.now() - lastModeChange > 60000) {
+      if (d.mode === 'colour' || (d.hue > 0 && d.saturation > 0)) {
+        setMode('color');
+      } else {
+        setMode('white');
+        document.getElementById('temp-slider').value = d.color_temp;
+        document.getElementById('temp-val').textContent = Math.round(2500 + d.color_temp * 40) + ' K';
+      }
     }
     updateLightIcon(d);
   } catch(e) {
@@ -604,12 +607,16 @@ async function setBrightness(val) {
   }
 }
 
-function setMode(mode) {
+function setMode(mode, sendCommand = false) {
   currentMode = mode;
+  if (sendCommand) lastModeChange = Date.now();
   document.getElementById('mode-color').className = 'mode-btn' + (mode==='color'?' active':'');
   document.getElementById('mode-white').className  = 'mode-btn' + (mode==='white'?' active':'');
   document.getElementById('panel-color').style.display = mode==='color' ? 'block' : 'none';
   document.getElementById('panel-white').style.display = mode==='white' ? 'block' : 'none';
+  if (sendCommand && mode === 'white') {
+    setTemperature(document.getElementById('temp-slider').value);
+  }
 }
 
 async function applyColor(hex) {
@@ -630,10 +637,12 @@ async function applyColor(hex) {
 
 async function setTemperature(val) {
   const b = parseInt(document.getElementById('brightness-slider').value);
+  // slider is in Kelvin (2500–6500), backend expects 0–100
+  const tempPct = Math.round((parseInt(val) - 2500) / 40);
   try {
-    await api('POST', '/api/light/temperature', { color_temp: parseInt(val), brightness: b });
+    await api('POST', '/api/light/temperature', { color_temp: tempPct, brightness: b });
     setError('light-error', null);
-    lightState = { ...lightState, hue: 0, saturation: 0, color_temp: parseInt(val) };
+    lightState = { ...lightState, hue: 0, saturation: 0, color_temp: tempPct };
   } catch(e) {
     setError('light-error', e.message);
   }

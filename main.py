@@ -18,15 +18,18 @@ PLUG_IP         = os.getenv("PLUG_IP", "")
 PLUG_DEVICE_ID  = os.getenv("PLUG_DEVICE_ID", "")
 PLUG_LOCAL_KEY  = os.getenv("PLUG_LOCAL_KEY", "")
 PLUG_VERSION    = float(os.getenv("PLUG_VERSION", "3.3"))
+PLUG_NAME       = os.getenv("PLUG_NAME", "Smart Plug")
 
 LIGHT_IP        = os.getenv("LIGHT_IP", "")
 LIGHT_DEVICE_ID = os.getenv("LIGHT_DEVICE_ID", "")
 LIGHT_LOCAL_KEY = os.getenv("LIGHT_LOCAL_KEY", "")
 LIGHT_VERSION   = float(os.getenv("LIGHT_VERSION", "3.3"))
+LIGHT_NAME      = os.getenv("LIGHT_NAME", "A60 RGBCW")
 
 CAMERA_IP       = os.getenv("CAMERA_IP", "")
 CAMERA_USER     = os.getenv("CAMERA_USER", "admin")
 CAMERA_PASS     = os.getenv("CAMERA_PASS", "")
+CAMERA_NAME     = os.getenv("CAMERA_NAME", "VisionONE")
 
 BASE_DIR   = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
@@ -107,7 +110,7 @@ def _plug_status_sync() -> dict:
     raw = dps.get("19") or dps.get("9")
     power_w = round(raw / 10, 1) if raw is not None else None  # DPS 19 en 0.1W
     voltage_v = round(dps.get("20", 0) / 10, 1) if dps.get("20") else None
-    return {"on": on, "name": "Smart Plug", "power_w": power_w, "voltage_v": voltage_v}
+    return {"on": on, "name": PLUG_NAME, "power_w": power_w, "voltage_v": voltage_v}
 
 
 def _plug_set_sync(state: bool) -> dict:
@@ -166,7 +169,7 @@ def _light_status_sync() -> dict:
     temp = round(dps.get("23", 0)    / 10)   # 0–1000  → 0–100
     hue, sat, _ = _parse_tuya_color(dps.get("24", ""))
     return {
-        "on": on, "name": "A60 RGBCW",
+        "on": on, "name": LIGHT_NAME,
         "brightness": max(1, bri),
         "hue": hue, "saturation": sat,
         "color_temp": temp,
